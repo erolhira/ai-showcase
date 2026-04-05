@@ -99,7 +99,10 @@ export class UsersController {
     status: 404,
     description: 'User not found',
   })
-  async findOne(@Param('id') id: string, @CurrentUser() currentUser: JwtPayload): Promise<UserEntity> {
+  async findOne(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: JwtPayload,
+  ): Promise<UserEntity> {
     return this.usersService.findOne(id, currentUser.sub, currentUser.role);
   }
 

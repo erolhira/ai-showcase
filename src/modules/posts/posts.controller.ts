@@ -9,6 +9,8 @@ import {
   Query,
   ParseIntPipe,
   ParseBoolPipe,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { PostsService } from './posts.service';
@@ -66,7 +68,12 @@ export class PostsController {
   @Public()
   @Get()
   @ApiOperation({ summary: 'Get all posts (public for published, auth for all)' })
-  @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number (default: 1)' })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    description: 'Page number (default: 1)',
+  })
   @ApiQuery({
     name: 'limit',
     required: false,
@@ -113,7 +120,10 @@ export class PostsController {
     status: 404,
     description: 'Post not found',
   })
-  async findOne(@Param('id') id: string, @CurrentUser() currentUser?: JwtPayload): Promise<PostEntity> {
+  async findOne(
+    @Param('id') id: string,
+    @CurrentUser() currentUser?: JwtPayload,
+  ): Promise<PostEntity> {
     return this.postsService.findOne(id, !!currentUser);
   }
 
@@ -180,7 +190,44 @@ export class PostsController {
     status: 404,
     description: 'Post not found',
   })
-  async remove(@Param('id') id: string, @CurrentUser() currentUser: JwtPayload): Promise<PostEntity> {
+  async remove(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: JwtPayload,
+  ): Promise<PostEntity> {
     return this.postsService.remove(id, currentUser.sub, currentUser.role);
+  }
+
+  /**
+   * Deletes the latest post by a specific author (author or admin only)
+   *
+   * @param authorId - ID of the author whose latest post to delete
+   * @param currentUser - Currently authenticated user
+   * @returns void (204 No Content)
+   */
+  @Delete('authors/:authorId/latest-post')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Delete latest post by author (author or admin only)' })
+  @ApiResponse({
+    status: 204,
+    description: 'Post deleted successfully',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Authentication required',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Can only delete own posts',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'No posts found for author',
+  })
+  async deleteLatestPostByAuthor(
+    @Param('authorId') authorId: string,
+    @CurrentUser() currentUser: JwtPayload,
+  ): Promise<void> {
+    await this.postsService.deleteLatestPostByAuthor(authorId, currentUser.sub, currentUser.role);
   }
 }
