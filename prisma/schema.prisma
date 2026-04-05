@@ -1,0 +1,77 @@
+// Prisma schema for NestJS showcase application
+// Defines the database schema with User and Post models
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// User role enumeration for role-based access control
+enum Role {
+  USER
+  ADMIN
+}
+
+/// User model representing application users with authentication and authorization
+model User {
+  /// Unique identifier for the user
+  id           String   @id @default(uuid())
+
+  /// User's email address (unique, used for login)
+  email        String   @unique
+
+  /// Hashed password (never expose in API responses)
+  passwordHash String   @map("password_hash")
+
+  /// User's display name
+  name         String
+
+  /// User's role for access control (USER or ADMIN)
+  role         Role     @default(USER)
+
+  /// Timestamp when the user was created
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  /// Timestamp when the user was last updated
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  /// Posts authored by this user
+  posts        Post[]
+
+  @@map("users")
+}
+
+/// Post model representing blog posts or articles
+model Post {
+  /// Unique identifier for the post
+  id        String   @id @default(uuid())
+
+  /// Post title
+  title     String
+
+  /// Post content body
+  content   String
+
+  /// Publication status (true if published, false if draft)
+  published Boolean  @default(false)
+
+  /// Foreign key to the post author
+  authorId  String   @map("author_id")
+
+  /// Relation to the post author
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  /// Timestamp when the post was created
+  createdAt DateTime @default(now()) @map("created_at")
+
+  /// Timestamp when the post was last updated
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("posts")
+  @@index([authorId])
+  @@index([published])
+}
