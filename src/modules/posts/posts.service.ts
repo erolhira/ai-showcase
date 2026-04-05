@@ -169,4 +169,40 @@ export class PostsService {
 
     return new PostEntity(post);
   }
+
+  /**
+   * Deletes the latest post by a specific author
+   * Only the author or admins can delete posts
+   *
+   * @param authorId - ID of the author whose latest post to delete
+   * @param userId - ID of the user making the request
+   * @param userRole - Role of the user making the request
+   * @throws NotFoundException if no posts found for the author
+   * @throws ForbiddenException if user is not the author or admin
+   */
+  async deleteLatestPostByAuthor(
+    authorId: string,
+    userId: string,
+    userRole: string,
+  ): Promise<void> {
+    // Check authorization: only author or admin can delete
+    if (authorId !== userId && userRole !== 'ADMIN') {
+      throw new ForbiddenException('You can only delete posts by yourself');
+    }
+
+    // Find the latest post by author
+    const latestPost = await this.prisma.post.findFirst({
+      where: { authorId },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (!latestPost) {
+      throw new NotFoundException(`No posts found for author ${authorId}`);
+    }
+
+    // Delete the post
+    await this.prisma.post.delete({
+      where: { id: latestPost.id },
+    });
+  }
 }
