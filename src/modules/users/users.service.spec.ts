@@ -102,9 +102,9 @@ describe('UsersService', () => {
     it('should throw ForbiddenException if user tries to view another profile', async () => {
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
 
-      await expect(
-        service.findOne(mockUser.id, 'another-user-id', Role.USER),
-      ).rejects.toThrow(ForbiddenException);
+      await expect(service.findOne(mockUser.id, 'another-user-id', Role.USER)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
   });
 
@@ -130,17 +130,17 @@ describe('UsersService', () => {
     it('should throw NotFoundException if user not found', async () => {
       mockPrismaService.user.findUnique.mockResolvedValue(null);
 
-      await expect(
-        service.update('nonexistent-id', updateUserDto, 'requester-id'),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.update('nonexistent-id', updateUserDto, 'requester-id')).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should throw ForbiddenException if user tries to update another profile', async () => {
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
 
-      await expect(
-        service.update(mockUser.id, updateUserDto, 'another-user-id'),
-      ).rejects.toThrow(ForbiddenException);
+      await expect(service.update(mockUser.id, updateUserDto, 'another-user-id')).rejects.toThrow(
+        ForbiddenException,
+      );
     });
   });
 

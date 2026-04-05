@@ -61,7 +61,11 @@ export class UsersService {
    * @throws NotFoundException if user is not found
    * @throws ForbiddenException if user tries to access another user's profile
    */
-  async findOne(id: string, requestingUserId: string, requestingUserRole: string): Promise<UserEntity> {
+  async findOne(
+    id: string,
+    requestingUserId: string,
+    requestingUserRole: string,
+  ): Promise<UserEntity> {
     const user = await this.prisma.user.findUnique({
       where: { id },
     });
@@ -89,7 +93,11 @@ export class UsersService {
    * @throws NotFoundException if user is not found
    * @throws ForbiddenException if user tries to update another user's profile
    */
-  async update(id: string, updateUserDto: UpdateUserDto, requestingUserId: string): Promise<UserEntity> {
+  async update(
+    id: string,
+    updateUserDto: UpdateUserDto,
+    requestingUserId: string,
+  ): Promise<UserEntity> {
     // Check if user exists
     const existingUser = await this.prisma.user.findUnique({
       where: { id },
