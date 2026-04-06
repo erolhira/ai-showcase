@@ -13,6 +13,28 @@ You are preparing a Git commit message following the Conventional Commits specif
 
 Follow these steps to prepare a well-formatted commit message:
 
+### Step 0: Check Project Standards (MANDATORY)
+
+**Before analyzing any changes, ALWAYS check the `.github/instructions/` directory for project-specific standards.**
+
+```bash
+ls .github/instructions/
+```
+
+**Required checks:**
+- Read `implementation-standards.md` for architecture and coding rules
+- Read `security-and-owasp.md` for security requirements
+- Read `qa-standards.md` for quality assurance guidelines
+
+**Verify staged changes comply with ALL standards before proceeding.**
+
+If changes violate any standards:
+1. **STOP the commit process**
+2. **Inform the user of the violation**
+3. **Recommend the correct approach**
+
+---
+
 ### Step 1: Read Staged Diff
 
 **Execute `git diff --staged` to see all changes that will be committed.**
